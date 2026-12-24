@@ -10,29 +10,71 @@
     min-height: 100vh;
     min-height: 100svh;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     box-sizing: border-box;
-    padding: 2rem 1.5rem;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
     background: #0A2E7F;
     color: #fff;
-    font: 1.375rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 1.25rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  main { width: 100%; max-width: 36rem; margin: 0 auto; }
+  main {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 31rem;
+    padding: 2rem 2.25rem;
+    background: #0A2E7F;
+  }
   h1 {
-    margin: 0 0 1.5rem;
-    padding-bottom: 1.25rem;
+    margin: 0 0 1.25rem;
+    padding-bottom: 1rem;
     border-bottom: 3px solid #F4AB19;
-    font: 400 2.5rem/1.15 Georgia, "Times New Roman", serif;
+    font: 400 2.25rem/1.15 Georgia, "Times New Roman", serif;
   }
-  p { margin: 0 0 1.25rem; }
+  p { margin: 0 0 1rem; }
   .from { margin: 0; color: #F4AB19; }
+  #garden { position: fixed; inset: 0; background: #0d1420; }
+  #garden img, #garden canvas { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  #garden canvas { opacity: 0; transition: opacity 1.2s; }
+  #garden.moving canvas { opacity: 1; }
+  @media (max-width: 1100px) {
+    body { flex-direction: column; align-items: stretch; padding: 0; }
+    #garden { position: relative; flex: 1; min-height: 45vh; min-height: 45svh; }
+    main { max-width: none; padding: 1.5rem; }
+    main p { max-width: 40rem; }
+  }
+  @media (max-width: 1100px) and (max-height: 500px) and (orientation: landscape) {
+    body { flex-direction: row-reverse; }
+    main { width: 50%; }
+  }
 </style>
 </head>
 <body>
+<div id="garden" aria-hidden="true">
+  <picture>
+    <source media="(max-width: 700px)" srcset="/garden-tall.webp">
+    <img src="/garden.webp" alt="">
+  </picture>
+</div>
 <main>
   <h1>Cy Woods FBLA</h1>
-  <p>guys the site is down rn but dw it'll be up by the end of christmas break. If you want to check your points or want to know smth about your events just message us on remind</p>
+  <p>guys the site is down rn but dw it'll be up by the end of christmas break. If you want to check your points or want to know smth about your events just message us on remind. And have fun with this lol</p>
   <p class="from">- Aidan George</p>
 </main>
+<script type="module">
+  // garden.js is built from down-page/garden/scene.ts in the cywoods-fbla repo (see its README).
+  const garden = document.getElementById("garden");
+  const moving = (on) => garden.classList.toggle("moving", on);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    try {
+      const { startGarden } = await import("/garden.js");
+      const words = document.querySelector("main");
+      // Words below or beside the garden don't cover it.
+      const covered = () => (getComputedStyle(garden).position === "fixed" ? words.getBoundingClientRect().right : 0);
+      await startGarden(garden, { covered, onReady: () => moving(true), onGiveUp: () => moving(false) });
+    } catch {
+      moving(false); // the still picture stays
+    }
+  }
+</script>
 </body>
 </html>
